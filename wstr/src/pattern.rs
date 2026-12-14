@@ -250,17 +250,15 @@ impl EmptySearcher {
 
 impl Searcher<'_> for EmptySearcher {
     fn next(&mut self) -> SearchStep {
-        match self.range.next() {
-            Some(i) => SearchStep::Match(i, i),
-            None => SearchStep::Done,
-        }
+        self.range
+            .next()
+            .map_or(SearchStep::Done, |i| SearchStep::Match(i, i))
     }
 
     fn next_back(&mut self) -> SearchStep {
-        match self.range.next_back() {
-            Some(i) => SearchStep::Match(i, i),
-            None => SearchStep::Done,
-        }
+        self.range
+            .next_back()
+            .map_or(SearchStep::Done, |i| SearchStep::Match(i, i))
     }
 }
 
@@ -356,10 +354,10 @@ pub struct SliceSearcher<'a, T> {
 impl<'a, T> SliceSearcher<'a, T> {
     fn new(haystack: &'a [T], needle: &'a [T]) -> Self {
         debug_assert!(!needle.is_empty());
-        let (front, back) = match haystack.len().checked_sub(needle.len()) {
-            Some(i) => (0, i),
-            None => (1, 0),
-        };
+        let (front, back) = haystack
+            .len()
+            .checked_sub(needle.len())
+            .map_or((1, 0), |i| (0, i));
         Self {
             haystack,
             needle,
@@ -422,10 +420,10 @@ pub struct StrSearcher<'a> {
 impl<'a> StrSearcher<'a> {
     fn new(haystack: &'a WStr, needle: &'a WStr) -> Self {
         debug_assert!(!needle.is_empty());
-        let (front, back) = match haystack.len().checked_sub(needle.len()) {
-            Some(i) => (0, i),
-            None => (1, 0),
-        };
+        let (front, back) = haystack
+            .len()
+            .checked_sub(needle.len())
+            .map_or((1, 0), |i| (0, i));
         Self {
             haystack,
             needle,

@@ -692,7 +692,7 @@ impl<'gc> ChildContainer<'gc> {
             .render_list
             .iter()
             .position(|x| DisplayObject::ptr_eq(*x, child));
-        if let Some(position) = render_list_position {
+        render_list_position.map_or(false, |position| {
             this.render_list_mut().remove(position);
             drop(this);
 
@@ -745,9 +745,7 @@ impl<'gc> ChildContainer<'gc> {
                 }
             }
             true
-        } else {
-            false
-        }
+        })
     }
 
     /// Insert a child display object into the container at a specific position

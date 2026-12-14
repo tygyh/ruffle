@@ -442,18 +442,21 @@ fn atom_internal(
         (common_str_ident(&string), None)
     };
 
-    let mut atom = if let Some(context) = input.context {
-        quote!(
-            crate::string::HasStringContext::strings_ref(#context).common().#string_ident
-        )
-    } else {
-        quote!(
-            // Use raw field access instead of `HasStringContext` here:
-            // - it's more permissive for the borrow checker;
-            // - it works for both by-ref and by-value `Activation`s.
-            activation.context.strings.common().#string_ident
-        )
-    };
+    let mut atom = input.context.map_or_else(
+        || {
+            quote!(
+                // Use raw field access instead of `HasStringContext` here:
+                // - it's more permissive for the borrow checker;
+                // - it works for both by-ref and by-value `Activation`s.
+                activation.context.strings.common().#string_ident
+            )
+        },
+        |context| {
+            quote!(
+                crate::string::HasStringContext::strings_ref(#context).common().#string_ident
+            )
+        },
+    );
 
     if let Some(i) = array_index {
         atom.extend(quote!([#i]));

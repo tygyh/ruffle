@@ -63,10 +63,9 @@ impl dyn VideoDecoder {
         let mut cb = Some(callback);
         let mut r = Err(Error::DecoderNoOutputFrame);
         self.decode_frame_dyn(encoded_frame, &mut |decoded| {
-            r = match cb.take() {
-                Some(cb) => cb(decoded),
-                None => Err(Error::DecoderMultipleOutputFrames),
-            };
+            r = cb
+                .take()
+                .map_or_else(|| Err(Error::DecoderMultipleOutputFrames), |cb| cb(decoded));
         })?;
         r
     }

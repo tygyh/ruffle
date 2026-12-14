@@ -166,11 +166,9 @@ impl PartialEq for AvmString<'_> {
 
 impl<'gc> PartialEq<AvmString<'gc>> for AvmAtom<'gc> {
     fn eq(&self, other: &AvmString<'gc>) -> bool {
-        if let Some(atom) = other.as_interned() {
-            *self == atom
-        } else {
-            self.as_wstr() == other.as_wstr()
-        }
+        other
+            .as_interned()
+            .map_or_else(|| self.as_wstr() == other.as_wstr(), |atom| *self == atom)
     }
 }
 

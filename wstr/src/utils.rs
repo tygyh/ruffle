@@ -5,13 +5,11 @@ use super::tables::{LOWERCASE_TABLE, UPPERCASE_TABLE};
 use alloc::vec::Vec;
 
 fn is_surrogate_pair_at(us: &[u16], pos: usize) -> bool {
-    if let Some(pair) = us.get(pos..pos + 2) {
+    us.get(pos..pos + 2).is_some_and(|pair| {
         let has_high = (0xD800..=0xDBFF).contains(&pair[0]);
         let has_low = (0xDC00..=0xDFFF).contains(&pair[1]);
         has_high && has_low
-    } else {
-        false
-    }
+    })
 }
 
 /// Gets the position of the previous utf16 char;
@@ -91,10 +89,9 @@ pub fn swf_to_lowercase(c: u16) -> u16 {
         return (c as u8).to_ascii_lowercase().into();
     }
 
-    match LOWERCASE_TABLE.binary_search_by(|&(key, _)| key.cmp(&c)) {
-        Ok(i) => LOWERCASE_TABLE[i].1,
-        Err(_) => c,
-    }
+    LOWERCASE_TABLE
+        .binary_search_by(|&(key, _)| key.cmp(&c))
+        .map_or(c, |i| LOWERCASE_TABLE[i].1)
 }
 
 /// Maps a UCS2 code unit to its uppercase variant according to the Flash Player.
@@ -104,10 +101,9 @@ pub fn swf_to_uppercase(c: u16) -> u16 {
         return (c as u8).to_ascii_uppercase().into();
     }
 
-    match UPPERCASE_TABLE.binary_search_by(|&(key, _)| key.cmp(&c)) {
-        Ok(i) => UPPERCASE_TABLE[i].1,
-        Err(_) => c,
-    }
+    UPPERCASE_TABLE
+        .binary_search_by(|&(key, _)| key.cmp(&c))
+        .map_or(c, |i| UPPERCASE_TABLE[i].1)
 }
 
 #[inline]

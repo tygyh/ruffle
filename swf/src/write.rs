@@ -723,11 +723,7 @@ impl<W: Write> Writer<W> {
                         0
                     }
                     + if sound_info.num_loops > 1 { 2 } else { 0 }
-                    + if let Some(ref e) = sound_info.envelope {
-                        e.len() * 8 + 1
-                    } else {
-                        0
-                    };
+                    + sound_info.envelope.as_ref().map_or(0, |e| e.len() * 8 + 1);
                 self.write_tag_header(TagCode::StartSound, length)?;
                 self.write_u16(start_sound.id)?;
                 self.write_sound_info(sound_info)?;
@@ -746,11 +742,7 @@ impl<W: Write> Writer<W> {
                         0
                     }
                     + if sound_info.num_loops > 1 { 2 } else { 0 }
-                    + if let Some(ref e) = sound_info.envelope {
-                        e.len() * 8 + 1
-                    } else {
-                        0
-                    };
+                    + sound_info.envelope.as_ref().map_or(0, |e| e.len() * 8 + 1);
                 self.write_tag_header(TagCode::StartSound2, length)?;
                 self.write_string(class_name)?;
                 self.write_sound_info(sound_info)?;

@@ -201,7 +201,7 @@ impl WgpuRenderBackend<crate::target::TextureTarget> {
 
     pub fn capture_frame(&self) -> Option<image::RgbaImage> {
         use crate::utils::buffer_to_image;
-        if let Some(buffer) = &self.target.buffer {
+        self.target.buffer.as_ref().and_then(|buffer| {
             let (buffer, dimensions) = buffer.buffer.inner();
             Some(buffer_to_image(
                 &self.descriptors.device,
@@ -210,9 +210,7 @@ impl WgpuRenderBackend<crate::target::TextureTarget> {
                 None,
                 self.target.size,
             ))
-        } else {
-            None
-        }
+        })
     }
 }
 

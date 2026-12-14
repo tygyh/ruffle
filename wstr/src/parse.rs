@@ -66,11 +66,8 @@ impl FromWStr for f64 {
 
         // Early-reject strings with non-float chars to avoid the utf8 conversion.
         let is_valid = s.iter().all(|c| {
-            if let Ok(c) = u8::try_from(c) {
-                matches!(c, b'0'..=b'9' | b'.' | b'+' | b'-' | b'e' | b'E')
-            } else {
-                false
-            }
+            u8::try_from(c)
+                .is_ok_and(|c| matches!(c, b'0'..=b'9' | b'.' | b'+' | b'-' | b'e' | b'E'))
         });
 
         if is_valid {

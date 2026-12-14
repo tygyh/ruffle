@@ -49,10 +49,10 @@ impl Iterator for CharIndices<'_> {
     fn next(&mut self) -> Option<Self::Item> {
         let res = (self.start, self.chars.next()?);
 
-        let in_bmp = match &res.1 {
-            Ok(c) => u32::from(*c) <= u16::MAX.into(),
-            Err(_) => false,
-        };
+        let in_bmp = res
+            .1
+            .as_ref()
+            .is_ok_and(|c| u32::from(*c) <= u16::MAX.into());
 
         self.start += if in_bmp { 1 } else { 2 };
         Some(res)
@@ -182,10 +182,7 @@ fn map_latin1_chars(s: &WStr, mut map: impl FnMut(u8) -> u8) -> WString {
         Units::Wide(us) => {
             let us: Vec<u16> = us
                 .iter()
-                .map(|c| match u8::try_from(*c) {
-                    Ok(c) => map(c).into(),
-                    Err(_) => *c,
-                })
+                .map(|c| u8::try_from(*c).map_or(*c, |c| map(c).into()))
                 .collect();
             WString::from_buf(us)
         }

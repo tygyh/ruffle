@@ -123,47 +123,47 @@ fn remove_invalid_jpeg_data(data: &[u8]) -> Cow<'_, [u8]> {
     // v9 SWF can contain one of these malformed JPEGs and display correctly).
     // See https://github.com/ruffle-rs/ruffle/issues/8775 for various examples.
 
-    if let Some(stripped) = data.strip_prefix(&[0xFF, EOI, 0xFF, SOI]) {
-        // Common case: usually the sequence is at the beginning as the spec says, so adjust the slice to avoid a copy.
-        stripped.into()
-    } else {
-        // Parse the JPEG markers searching for the 0xFFD9FFD8 marker sequence to splice out.
-        // We only have to search up to the SOF0 marker.
-        // This might be another case where eventually we want to write our own full JPEG decoder to match Flash's decoder.
-        let mut jpeg_data = data;
-        let mut pos = 0;
-        loop {
-            if jpeg_data.len() < 4 {
-                // No invalid sequence found before SOF marker, return data as-is.
-                break data.into();
-            }
-            let payload_len: usize = match &jpeg_data[..4] {
-                [0xFF, EOI, 0xFF, SOI] => {
-                    // Invalid EOI+SOI sequence found, splice it out.
-                    let mut out_data = Vec::with_capacity(data.len() - 4);
-                    out_data.extend_from_slice(&data[..pos]);
-                    out_data.extend_from_slice(&data[pos + 4..]);
-                    break out_data.into();
-                }
-                // EOI, SOI, RST markers do not include a size.
-                [0xFF, EOI | SOI | RST0..=RST7, _, _] => 0,
-                [0xFF, SOF0, _, _] => {
+    data.strip_prefix(&[0xFF, EOI, 0xFF, SOI]).map_or_else(
+        || {
+            // Parse the JPEG markers searching for the 0xFFD9FFD8 marker sequence to splice out.
+            // We only have to search up to the SOF0 marker.
+            // This might be another case where eventually we want to write our own full JPEG decoder to match Flash's decoder.
+            let mut jpeg_data = data;
+            let mut pos = 0;
+            loop {
+                if jpeg_data.len() < 4 {
                     // No invalid sequence found before SOF marker, return data as-is.
                     break data.into();
                 }
-                // Other tags include a length.
-                [0xFF, _, a, b] => u16::from_be_bytes([*a, *b]).into(),
-                _ => {
-                    // All JPEG markers should start with 0xFF.
-                    // So this is either not a JPEG, or we screwed up parsing the markers. Bail out.
-                    break data.into();
-                }
-            };
-            // Advance to next JPEG marker.
-            jpeg_data = jpeg_data.get(payload_len + 2..).unwrap_or_default();
-            pos += payload_len + 2;
-        }
-    }
+                let payload_len: usize = match &jpeg_data[..4] {
+                    [0xFF, EOI, 0xFF, SOI] => {
+                        // Invalid EOI+SOI sequence found, splice it out.
+                        let mut out_data = Vec::with_capacity(data.len() - 4);
+                        out_data.extend_from_slice(&data[..pos]);
+                        out_data.extend_from_slice(&data[pos + 4..]);
+                        break out_data.into();
+                    }
+                    // EOI, SOI, RST markers do not include a size.
+                    [0xFF, EOI | SOI | RST0..=RST7, _, _] => 0,
+                    [0xFF, SOF0, _, _] => {
+                        // No invalid sequence found before SOF marker, return data as-is.
+                        break data.into();
+                    }
+                    // Other tags include a length.
+                    [0xFF, _, a, b] => u16::from_be_bytes([*a, *b]).into(),
+                    _ => {
+                        // All JPEG markers should start with 0xFF.
+                        // So this is either not a JPEG, or we screwed up parsing the markers. Bail out.
+                        break data.into();
+                    }
+                };
+                // Advance to next JPEG marker.
+                jpeg_data = jpeg_data.get(payload_len + 2..).unwrap_or_default();
+                pos += payload_len + 2;
+            }
+        },
+        |stripped| stripped.into(),
+    )
 }
 
 /// Some SWFs report unreasonable bitmap dimensions (#1191).

@@ -85,11 +85,10 @@ impl<'gc> StringContext<'gc> {
 
     #[must_use]
     pub fn make_char(&self, c: u16) -> AvmString<'gc> {
-        if let Some(s) = self.common().ascii_chars.get(c as usize) {
-            (*s).into()
-        } else {
-            AvmString::new(self.gc(), WString::from_unit(c))
-        }
+        self.common().ascii_chars.get(c as usize).map_or_else(
+            || AvmString::new(self.gc(), WString::from_unit(c)),
+            |s| (*s).into(),
+        )
     }
 
     /// Like `make_char`, but panics if the passed char is not ASCII.

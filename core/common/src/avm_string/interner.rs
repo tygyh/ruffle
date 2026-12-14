@@ -166,9 +166,9 @@ impl<'gc, T: Hash + 'gc> WeakSet<'gc, T> {
         hasher: &'a fnv::FnvBuildHasher,
         mc: &'a Mutation<'gc>,
     ) -> impl Fn(&GcWeak<'gc, T>) -> u64 + 'a {
-        move |w| match w.upgrade(mc) {
-            Some(strong) => Self::hash(hasher, &*strong),
-            None => 0,
+        move |w| {
+            w.upgrade(mc)
+                .map_or(0, |strong| Self::hash(hasher, &*strong))
         }
     }
 

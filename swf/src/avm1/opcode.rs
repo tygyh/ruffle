@@ -122,10 +122,6 @@ impl OpCode {
     }
 
     pub fn format(opcode: u8) -> String {
-        if let Some(op) = Self::from_u8(opcode) {
-            format!("{op:?}")
-        } else {
-            format!("Unknown({opcode})")
-        }
+        Self::from_u8(opcode).map_or_else(|| format!("Unknown({opcode})"), |op| format!("{op:?}"))
     }
 }

@@ -55,11 +55,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 fn get_channel() -> Cow<'static, str> {
-    if let Ok(channel) = env::var("CFG_RELEASE_CHANNEL") {
-        Cow::Owned(channel)
-    } else {
-        Cow::Borrowed("local")
-    }
+    env::var("CFG_RELEASE_CHANNEL").map_or(Cow::Borrowed("local"), Cow::Owned)
 }
 
 fn set_windows_resource() -> Result<(), Box<dyn Error>> {

@@ -160,11 +160,9 @@ pub trait RawTexture: Any + Debug {
 #[cfg(feature = "wgpu")]
 impl RawTexture for wgpu::Texture {
     fn equals(&self, other: &dyn RawTexture) -> bool {
-        if let Some(other_texture) = (other as &dyn Any).downcast_ref::<wgpu::Texture>() {
-            std::ptr::eq(self, other_texture)
-        } else {
-            false
-        }
+        (other as &dyn Any)
+            .downcast_ref::<wgpu::Texture>()
+            .is_some_and(|other_texture| std::ptr::eq(self, other_texture))
     }
 }
 

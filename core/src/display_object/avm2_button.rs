@@ -678,11 +678,9 @@ impl<'gc> TDisplayObject<'gc> for Avm2Button<'gc> {
     fn allow_as_mask(self) -> bool {
         let current_state = self.get_state_child(self.0.state.get().into());
 
-        if let Some(current_state) = current_state.and_then(|cs| cs.as_container()) {
-            current_state.is_empty()
-        } else {
-            false
-        }
+        current_state
+            .and_then(|cs| cs.as_container())
+            .map_or(false, |current_state| current_state.is_empty())
     }
 }
 

@@ -208,11 +208,9 @@ impl EditTextData<'_> {
             let layout = self.layout.borrow();
             let lines = layout.lines();
 
-            if let Some(line_data) = lines.get(self.scroll.get() - 1) {
-                line_data.offset_y()
-            } else {
-                Twips::ZERO
-            }
+            lines
+                .get(self.scroll.get() - 1)
+                .map_or(Twips::ZERO, |line_data| line_data.offset_y())
         } else {
             Twips::ZERO
         }

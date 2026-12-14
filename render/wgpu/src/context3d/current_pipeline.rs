@@ -467,16 +467,17 @@ impl CurrentPipeline {
                     .iter_mut()
                     .find(|data| Rc::ptr_eq(&data.buffer, &attr.buffer));
 
-                let buffer_data = if let Some(buffer_data) = buffer_data {
-                    buffer_data
-                } else {
-                    index_per_buffer.push(BufferData {
-                        buffer: attr.buffer.clone(),
-                        attrs: Vec::new(),
-                        total_size: 0,
-                    });
-                    index_per_buffer.last_mut().unwrap()
-                };
+                let buffer_data = buffer_data.map_or_else(
+                    || {
+                        index_per_buffer.push(BufferData {
+                            buffer: attr.buffer.clone(),
+                            attrs: Vec::new(),
+                            total_size: 0,
+                        });
+                        index_per_buffer.last_mut().unwrap()
+                    },
+                    |buffer_data| buffer_data,
+                );
 
                 let offset_bytes = attr.offset_in_32bit_units * 4;
 

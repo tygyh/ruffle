@@ -90,35 +90,29 @@ impl<'a> Reader<'a> {
                 FillStyle::Color(color)
             }
 
-            0x10 => {
-                if let Some(gradient) = self.read_gradient(shape_version)? {
+            0x10 => self
+                .read_gradient(shape_version)?
+                .map_or(FillStyle::Color(Color::BLACK), |gradient| {
                     FillStyle::LinearGradient(gradient)
-                } else {
-                    FillStyle::Color(Color::BLACK)
-                }
-            }
+                }),
 
-            0x12 => {
-                if let Some(gradient) = self.read_gradient(shape_version)? {
+            0x12 => self
+                .read_gradient(shape_version)?
+                .map_or(FillStyle::Color(Color::BLACK), |gradient| {
                     FillStyle::RadialGradient(gradient)
-                } else {
-                    FillStyle::Color(Color::BLACK)
-                }
-            }
+                }),
 
             0x13 => {
                 // SWF19 says focal gradients are only allowed in SWFv8+ and DefineShape4,
                 // but it works even in earlier tags (#2730).
                 let gradient = self.read_gradient(shape_version)?;
                 let focal_point = self.read_fixed8()?;
-                if let Some(gradient) = gradient {
+                gradient.map_or(FillStyle::Color(Color::BLACK), |gradient| {
                     FillStyle::FocalGradient {
                         gradient,
                         focal_point,
                     }
-                } else {
-                    FillStyle::Color(Color::BLACK)
-                }
+                })
             }
 
             0x40..=0x43 => FillStyle::Bitmap {

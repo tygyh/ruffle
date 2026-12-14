@@ -226,23 +226,19 @@ impl<'gc> Avm1Button<'gc> {
         default: bool,
         context: &mut UpdateContext<'gc>,
     ) -> bool {
-        if let Some(object) = self.object1() {
+        self.object1().map_or(false, |object| {
             let mut activation = Activation::from_nothing(
                 context,
                 ActivationIdentifier::root("[AVM1 Boolean Property]"),
                 self.avm1_root(),
             );
-            if let Ok(value) = object.get(name, &mut activation) {
-                match value {
+            object
+                .get(name, &mut activation)
+                .map_or(default, |value| match value {
                     Value::Undefined => default,
                     _ => value.as_bool(activation.swf_version()),
-                }
-            } else {
-                default
-            }
-        } else {
-            false
-        }
+                })
+        })
     }
 
     fn enabled(self, context: &mut UpdateContext<'gc>) -> bool {
