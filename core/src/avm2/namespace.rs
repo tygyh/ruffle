@@ -11,7 +11,7 @@ use swf::avm2::types::{Index, Namespace as AbcNamespace};
 
 use super::api_version::ApiVersion;
 
-#[derive(Clone, Copy, Collect, Debug, PartialEq)]
+#[derive(Clone, Copy, Collect, Debug, PartialEq, Eq)]
 #[collect(no_drop)]
 pub struct Namespace<'gc>(
     // `None` represents the wildcard namespace `Namespace::any()`.

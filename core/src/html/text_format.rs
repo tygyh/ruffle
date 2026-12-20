@@ -440,7 +440,7 @@ pub struct TextSpanFont {
     pub kerning: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Default)]
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct TextSpanStyle {
     pub bold: bool,
     pub italic: bool,

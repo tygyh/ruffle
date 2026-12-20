@@ -116,7 +116,7 @@ impl Debug for E4XNodeData<'_> {
     }
 }
 
-#[derive(Copy, Clone, Collect, PartialEq, Debug)]
+#[derive(Copy, Clone, Collect, PartialEq, Eq, Debug)]
 #[collect(no_drop)]
 pub struct E4XNamespace<'gc> {
     pub uri: AvmString<'gc>,

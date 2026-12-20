@@ -7,7 +7,7 @@ pub use write::RecentsWriter;
 use crate::content::ContentDescriptor;
 use ruffle_common::url_ext::UrlExt;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Recent {
     pub content_descriptor: ContentDescriptor,
     pub name: String,

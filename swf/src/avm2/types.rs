@@ -110,7 +110,7 @@ pub struct Method {
 }
 
 bitflags! {
-    #[derive(Clone, Copy, Debug, PartialEq)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     pub struct MethodFlags: u8 {
         const NEED_ARGUMENTS  = 1 << 0;
         const NEED_ACTIVATION = 1 << 1;
@@ -252,7 +252,7 @@ pub struct Script {
     pub traits: Vec<Trait>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LookupSwitch {
     pub default_offset: i32,
     pub case_offsets: Box<[i32]>,

@@ -164,7 +164,7 @@ pub enum TypographicCaseValue {
     Uppercase,
 }
 
-#[derive(Clone, Copy, Collect, PartialEq)]
+#[derive(Clone, Copy, Collect, PartialEq, Eq)]
 #[collect(no_drop)]
 pub enum TextLineValidity<'gc> {
     Valid,
