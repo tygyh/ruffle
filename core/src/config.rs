@@ -54,7 +54,7 @@ impl FromStr for Letterbox {
 }
 
 /// The networking API access mode of the Ruffle player.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum NetworkingAccessMode {
     /// All networking APIs are permitted in the SWF file.

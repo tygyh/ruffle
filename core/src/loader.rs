@@ -65,7 +65,7 @@ const LOADER_INSERTED_AVM1_DEPTH: i32 = -0xF000;
 
 /// How Ruffle should load movies.
 #[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadBehavior {
     /// Allow movies to execute before they have finished loading.
     ///

@@ -325,12 +325,12 @@ impl Default for SavedGlobalPreferences {
     }
 }
 
-#[derive(PartialEq, Debug, Default)]
+#[derive(PartialEq, Eq, Debug, Default)]
 pub struct LogPreferences {
     pub filename_pattern: FilenamePattern,
 }
 
-#[derive(PartialEq, Debug, Default)]
+#[derive(PartialEq, Eq, Debug, Default)]
 pub struct StoragePreferences {
     pub backend: storage::StorageBackend,
 }

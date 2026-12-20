@@ -8,7 +8,7 @@ use swf::{CharacterId, FillStyle, LineStyle, Rectangle, Shape, ShapeRecord, Twip
 /// Controls the accuracy of the approximated quadratic curve, when splitting up a cubic curve
 const CUBIC_CURVE_TOLERANCE: f64 = 0.01;
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum FillRule {
     EvenOdd,
     NonZero,

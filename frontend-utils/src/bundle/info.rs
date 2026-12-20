@@ -10,7 +10,7 @@ use url::Url;
 
 pub const BUNDLE_INFORMATION_FILENAME: &str = "ruffle-bundle.toml";
 
-#[derive(Debug, thiserror::Error, PartialEq)]
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum BundleInformationParseError {
     #[error("File is not valid TOML")]
     InvalidToml(#[from] toml_edit::TomlError),

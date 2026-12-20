@@ -554,7 +554,7 @@ impl TabOrdering for AutomaticTabOrdering {
     }
 }
 
-#[derive(Copy, Clone, PartialEq, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum NavigationDirection {
     Up,
     Right,

@@ -65,7 +65,7 @@ macro_rules! pixel_bender_type_with_opcode {
             )*
         }
 
-        #[derive(num_derive::FromPrimitive, Debug, PartialEq, Clone, Copy)]
+        #[derive(num_derive::FromPrimitive, Debug, PartialEq, Eq, Clone, Copy)]
         pub enum $opcode_enum {
             $(
                 $name = $opcode,
@@ -123,7 +123,7 @@ impl PixelBenderRegChannel {
     ];
 }
 
-#[derive(Debug, PartialEq, Clone)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct PixelBenderReg {
     pub index: u32,
     pub channels: Vec<PixelBenderRegChannel>,
@@ -142,13 +142,13 @@ impl PixelBenderReg {
     }
 }
 
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum PixelBenderRegKind {
     Float,
     Int,
 }
 
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum PixelBenderParamQualifier {
     Input = 1,
     Output = 2,
@@ -187,7 +187,7 @@ impl Display for PixelBenderTypeOpcode {
     }
 }
 
-#[derive(num_derive::FromPrimitive, Debug, PartialEq, Clone, Copy)]
+#[derive(num_derive::FromPrimitive, Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Opcode {
     Nop = 0x0,
     Add = 0x1,
